@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ahmad Image Enhancer</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #2c3e50, #3498db);
+      color: white;
+      text-align: center;
+      padding: 40px;
+    }
+
+    h1 {
+      font-size: 28px;
+      margin-bottom: 20px;
+    }
+
+    .uploader {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 30px;
+      max-width: 400px;
+      margin: auto;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
+    }
+
+    input[type="file"] {
+      margin: 15px 0;
+      padding: 10px;
+      border-radius: 8px;
+      border: none;
+    }
+
+    button {
+      background: #27ae60;
+      border: none;
+      color: white;
+      padding: 12px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    button:hover {
+      background: #2ecc71;
+    }
+
+    .message {
+      margin-top: 15px;
+      font-size: 16px;
+      color: #f1c40f;
+    }
+
+    img {
+      margin-top: 20px;
+      max-width: 100%;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
+    }
+
+    a.download-btn {
+      display: inline-block;
+      margin-top: 15px;
+      background: #2980b9;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 8px;
+      text-decoration: none;
+    }
+
+    a.download-btn:hover {
+      background: #3498db;
+    }
+  </style>
+</head>
+<body>
+  <h1>Ahmad Image Enhancer</h1>
+
+  <div class="uploader">
+    <input type="file" id="imageInput" accept="image/*">
+    <br>
+    <button onclick="uploadImage()">Enhance Image</button>
+    <div class="message" id="message"></div>
+  </div>
+
+  <div id="output"></div>
+
+  <script>
+    async function uploadImage() {
+      const input = document.getElementById('imageInput');
+      const message = document.getElementById('message');
+      const output = document.getElementById('output');
+
+      if (!input.files[0]) {
+        message.innerText = "Please select an image first!";
+        return;
+      }
+
+      message.innerText = "Successfully Uploaded ✅";
+      output.innerHTML = "";
+
+      const file = input.files[0];
+      const imageURL = URL.createObjectURL(file);
+
+      // Use your enhancer API
+      const apiURL = `https://image-enhance.apis-bj-devs.workers.dev/?imageurl=${encodeURIComponent(imageURL)}`;
+
+      message.innerText = "Enhancing image... please wait ⏳";
+
+      try {
+        const response = await fetch(apiURL);
+        if (!response.ok) throw new Error("Enhancement failed");
+
+        const blob = await response.blob();
+        const enhancedURL = URL.createObjectURL(blob);
+
+        message.innerText = "Image Enhanced Successfully 🎉";
+
+        output.innerHTML = `
+          <img src="${enhancedURL}" alt="Enhanced Image">
+          <br>
+          <a class="download-btn" href="${enhancedURL}" download="enhanced.jpg">Download Enhanced Image</a>
+        `;
+      } catch (error) {
+        message.innerText = "❌ Error: " + error.message;
+      }
+    }
+  </script>
+</body>
+</html>
